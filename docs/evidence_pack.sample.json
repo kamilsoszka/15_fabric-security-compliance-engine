@@ -1,0 +1,36 @@
+{
+  "generated_at": "2026-12-21T17:22:49.000000+00:00",
+  "workspace_id": "e045da94-0036-456b-9036-8021399f2e8e",
+  "controls": [
+    {
+      "control": "Sensitive data discovered and classified",
+      "evidence_table": "scan_results",
+      "status": "PASS",
+      "hit_count": 16
+    },
+    {
+      "control": "Tables with PII have risk score",
+      "evidence_table": "risk_scores",
+      "status": "PASS",
+      "tables_scored": 1
+    },
+    {
+      "control": "Remediation plan exists for gaps",
+      "evidence_table": "remediation_plan",
+      "status": "PASS",
+      "plan_entries": 7
+    },
+    {
+      "control": "OneLake RLS role configured (manual verification)",
+      "evidence_table": "manual",
+      "evidence": [
+        {
+          "role": "Analyst_InventoryOnly",
+          "table": "dbo.inventory",
+          "filter": "item_type = 'Table'"
+        }
+      ],
+      "status": "PASS"
+    }
+  ]
+}
