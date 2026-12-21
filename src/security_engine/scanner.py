@@ -20,7 +20,7 @@ def is_valid_pesel(pesel: str) -> bool:
     """Validate an 11-digit Polish PESEL using its official checksum digit."""
     if len(pesel) != 11 or not pesel.isdigit():
         return False
-    checksum = sum(int(d) * w for d, w in zip(pesel[:10], _PESEL_WEIGHTS))
+    checksum = sum(int(d) * w for d, w in zip(pesel[:10], _PESEL_WEIGHTS, strict=True))
     return (10 - (checksum % 10)) % 10 == int(pesel[10])
 
 
