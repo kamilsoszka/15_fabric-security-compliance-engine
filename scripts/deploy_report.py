@@ -1,4 +1,4 @@
-"""Deploy or update the 'Security Posture Dashboard' PBIR report in Microsoft Fabric."""
+"""Deploy or update 'Security Posture Dashboard' PBIR report in Microsoft Fabric."""
 
 from __future__ import annotations
 
@@ -352,9 +352,7 @@ def build_donut_visual(
                         "projections": [col_projection(category_entity, category_col)]
                     },
                     "Y": {
-                        "projections": [
-                            measure_projection(measure_entity, measure_name)
-                        ]
+                        "projections": [measure_projection(measure_entity, measure_name)]
                     },
                 }
             },
@@ -499,11 +497,16 @@ def build_pbir_parts(semantic_model_id: str) -> list[dict[str, str]]:
             }
         )
 
+    def add_visual(page_id: str, vid: str, visual: dict[str, Any]) -> None:
+        add_part(f"definition/pages/{page_id}/visuals/{vid}/visual.json", visual)
+
     definition_pbir = {
         "$schema": SCHEMA_PBIR,
         "version": "4.0",
         "datasetReference": {
-            "byConnection": {"connectionString": f"semanticmodelid={semantic_model_id}"}
+            "byConnection": {
+                "connectionString": f"semanticmodelid={semantic_model_id}",
+            }
         },
     }
     add_part("definition.pbir", definition_pbir)
@@ -624,7 +627,7 @@ def build_pbir_parts(semantic_model_id: str) -> list[dict[str, str]]:
             measure_name=measure_name,
             title_text=title_text,
         )
-        add_part(f"definition/pages/{page1_id}/visuals/{vid}/visual.json", visual)
+        add_visual(page1_id, vid, visual)
 
     p1_risk_table_id = stable_id("p1_table_risk_posture")
     p1_risk_table = build_table_visual(
@@ -663,10 +666,7 @@ def build_pbir_parts(semantic_model_id: str) -> list[dict[str, str]]:
             ]
         },
     )
-    add_part(
-        f"definition/pages/{page1_id}/visuals/{p1_risk_table_id}/visual.json",
-        p1_risk_table,
-    )
+    add_visual(page1_id, p1_risk_table_id, p1_risk_table)
 
     p1_donut_id = stable_id("p1_donut_priority")
     p1_donut = build_donut_visual(
@@ -683,10 +683,7 @@ def build_pbir_parts(semantic_model_id: str) -> list[dict[str, str]]:
         measure_entity="remediation_plan",
         measure_name="Open Remediation Items",
     )
-    add_part(
-        f"definition/pages/{page1_id}/visuals/{p1_donut_id}/visual.json",
-        p1_donut,
-    )
+    add_visual(page1_id, p1_donut_id, p1_donut)
 
     p1_top_p1_id = stable_id("p1_table_top_p1")
     p1_top_p1 = build_table_visual(
@@ -711,10 +708,7 @@ def build_pbir_parts(semantic_model_id: str) -> list[dict[str, str]]:
         ],
         filters=[build_p1_filter()],
     )
-    add_part(
-        f"definition/pages/{page1_id}/visuals/{p1_top_p1_id}/visual.json",
-        p1_top_p1,
-    )
+    add_visual(page1_id, p1_top_p1_id, p1_top_p1)
 
     p2_card_id = stable_id("p2_card_remediation_coverage")
     p2_card = build_card_visual(
@@ -729,10 +723,7 @@ def build_pbir_parts(semantic_model_id: str) -> list[dict[str, str]]:
         measure_name="Remediation Coverage %",
         title_text="Remediation Coverage %",
     )
-    add_part(
-        f"definition/pages/{page2_id}/visuals/{p2_card_id}/visual.json",
-        p2_card,
-    )
+    add_visual(page2_id, p2_card_id, p2_card)
 
     p2_slicer_id = stable_id("p2_slicer_priority")
     p2_slicer = build_slicer_visual(
@@ -748,10 +739,7 @@ def build_pbir_parts(semantic_model_id: str) -> list[dict[str, str]]:
         column_name="priority",
         horizontal_buttons=True,
     )
-    add_part(
-        f"definition/pages/{page2_id}/visuals/{p2_slicer_id}/visual.json",
-        p2_slicer,
-    )
+    add_visual(page2_id, p2_slicer_id, p2_slicer)
 
     p2_table_id = stable_id("p2_table_remediation_plan")
     p2_table = build_table_visual(
@@ -781,10 +769,7 @@ def build_pbir_parts(semantic_model_id: str) -> list[dict[str, str]]:
             },
         ],
     )
-    add_part(
-        f"definition/pages/{page2_id}/visuals/{p2_table_id}/visual.json",
-        p2_table,
-    )
+    add_visual(page2_id, p2_table_id, p2_table)
 
     p3_card_id = stable_id("p3_card_pii_hit_rate")
     p3_card = build_card_visual(
@@ -799,10 +784,7 @@ def build_pbir_parts(semantic_model_id: str) -> list[dict[str, str]]:
         measure_name="PII Hit Rate %",
         title_text="PII Hit Rate %",
     )
-    add_part(
-        f"definition/pages/{page3_id}/visuals/{p3_card_id}/visual.json",
-        p3_card,
-    )
+    add_visual(page3_id, p3_card_id, p3_card)
 
     p3_slicer_id = stable_id("p3_slicer_pii_type")
     p3_slicer = build_slicer_visual(
@@ -818,10 +800,7 @@ def build_pbir_parts(semantic_model_id: str) -> list[dict[str, str]]:
         column_name="pii_type",
         horizontal_buttons=False,
     )
-    add_part(
-        f"definition/pages/{page3_id}/visuals/{p3_slicer_id}/visual.json",
-        p3_slicer,
-    )
+    add_visual(page3_id, p3_slicer_id, p3_slicer)
 
     p3_matrix_id = stable_id("p3_matrix_pii_details")
     p3_matrix = build_matrix_visual(
@@ -840,10 +819,7 @@ def build_pbir_parts(semantic_model_id: str) -> list[dict[str, str]]:
         val_entity="scan_results",
         val_col="pii_type",
     )
-    add_part(
-        f"definition/pages/{page3_id}/visuals/{p3_matrix_id}/visual.json",
-        p3_matrix,
-    )
+    add_visual(page3_id, p3_matrix_id, p3_matrix)
 
     return parts
 
@@ -870,10 +846,7 @@ def get_fabric_token() -> str:
             try:
                 token = notebookutils.credentials.getToken(audience)
                 if token:
-                    print(
-                        "Authenticating with Fabric notebookutils "
-                        f"(audience='{audience}')..."
-                    )
+                    print(f"Authenticating via notebookutils ({audience})...")
                     return token
             except Exception:
                 continue
@@ -885,7 +858,7 @@ def get_fabric_token() -> str:
         credential = DefaultAzureCredential()
         return credential.get_token(FABRIC_SCOPE).token
     except Exception as exc:
-        print(f"DefaultAzureCredential failed ({exc}); falling back to browser auth...")
+        print(f"DefaultAzureCredential failed ({exc}); using browser auth...")
         browser_cred = InteractiveBrowserCredential(tenant_id=tenant_id)
         return browser_cred.get_token(FABRIC_SCOPE).token
 
@@ -895,7 +868,7 @@ def list_workspace_items(
     workspace_id: str,
     item_type: str,
 ) -> list[dict[str, Any]]:
-    """List all items of a given type in the Fabric workspace (handling pagination)."""
+    """List workspace items of a given type (handling pagination)."""
     items: list[dict[str, Any]] = []
     url: str | None = f"{FABRIC_API_BASE}/workspaces/{workspace_id}/items"
     params: dict[str, str] | None = {"type": item_type}
@@ -903,9 +876,8 @@ def list_workspace_items(
     while url:
         resp = session.get(url, params=params, timeout=60)
         if not resp.ok:
-            raise RuntimeError(
-                f"Failed to list {item_type} items ({resp.status_code}): {resp.text}"
-            )
+            msg = f"Failed to list {item_type} ({resp.status_code}): {resp.text}"
+            raise RuntimeError(msg)
         data = resp.json()
         items.extend(data.get("value", []))
         continuation_uri = data.get("continuationUri")
@@ -975,10 +947,7 @@ def deploy_report() -> None:
         }
     )
 
-    print(
-        f"Resolving SemanticModel '{SEMANTIC_MODEL_NAME}' in workspace "
-        f"'{WORKSPACE_NAME}' ({WORKSPACE_ID})..."
-    )
+    print(f"Resolving '{SEMANTIC_MODEL_NAME}' in '{WORKSPACE_NAME}'...")
     semantic_models = list_workspace_items(session, WORKSPACE_ID, "SemanticModel")
     sm_item = find_item_by_name(semantic_models, SEMANTIC_MODEL_NAME)
     if not sm_item:
@@ -995,17 +964,12 @@ def deploy_report() -> None:
 
     reports = list_workspace_items(session, WORKSPACE_ID, "Report")
     existing_report = find_item_by_name(reports, REPORT_NAME)
+    base_items_url = f"{FABRIC_API_BASE}/workspaces/{WORKSPACE_ID}/items"
 
     if existing_report:
         report_id = existing_report["id"]
-        print(
-            f"Report '{REPORT_NAME}' already exists (ID: {report_id}). "
-            "Calling updateDefinition..."
-        )
-        url = (
-            f"{FABRIC_API_BASE}/workspaces/{WORKSPACE_ID}/items/"
-            f"{report_id}/updateDefinition"
-        )
+        print(f"Updating existing report '{REPORT_NAME}' (ID: {report_id})...")
+        url = f"{base_items_url}/{report_id}/updateDefinition"
         resp = session.post(url, json={"definition": {"parts": parts}}, timeout=120)
         if resp.status_code in {200, 201}:
             print("Report definition updated synchronously.")
@@ -1016,24 +980,20 @@ def deploy_report() -> None:
             if not op_url:
                 raise RuntimeError("202 Accepted received without Location header.")
             print(f"Polling updateDefinition LRO: {op_url}")
-            poll_lro(
-                session,
-                op_url,
-                retry_after_default=int(resp.headers.get("Retry-After", "2")),
-            )
+            retry = int(resp.headers.get("Retry-After", "2"))
+            poll_lro(session, op_url, retry_after_default=retry)
         else:
             raise RuntimeError(
                 f"updateDefinition failed ({resp.status_code}): {resp.text}"
             )
     else:
         print(f"Report '{REPORT_NAME}' not found. Creating new PBIR Report...")
-        url = f"{FABRIC_API_BASE}/workspaces/{WORKSPACE_ID}/items"
         payload = {
             "displayName": REPORT_NAME,
             "type": "Report",
             "definition": {"parts": parts},
         }
-        resp = session.post(url, json=payload, timeout=120)
+        resp = session.post(base_items_url, json=payload, timeout=120)
         if resp.status_code in {200, 201}:
             created = resp.json()
             report_id = created["id"]
@@ -1045,11 +1005,8 @@ def deploy_report() -> None:
             if not op_url:
                 raise RuntimeError("202 Accepted received without Location header.")
             print(f"Polling create Report LRO: {op_url}")
-            result = poll_lro(
-                session,
-                op_url,
-                retry_after_default=int(resp.headers.get("Retry-After", "2")),
-            )
+            retry = int(resp.headers.get("Retry-After", "2"))
+            result = poll_lro(session, op_url, retry_after_default=retry)
             report_id = result.get("id")
             if not report_id:
                 refreshed = find_item_by_name(
@@ -1058,11 +1015,13 @@ def deploy_report() -> None:
                 )
                 if not refreshed:
                     raise RuntimeError(
-                        "Report creation succeeded, but item ID could not be resolved."
+                        "Report created, but item ID could not be resolved."
                     )
                 report_id = refreshed["id"]
         else:
-            raise RuntimeError(f"Create report failed ({resp.status_code}): {resp.text}")
+            raise RuntimeError(
+                f"Create report failed ({resp.status_code}): {resp.text}"
+            )
 
     report_url = (
         f"https://app.fabric.microsoft.com/groups/{WORKSPACE_ID}/reports/{report_id}"
