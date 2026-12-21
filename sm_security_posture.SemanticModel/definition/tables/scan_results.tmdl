@@ -1,0 +1,57 @@
+table scan_results
+	lineageTag: ab836862-eac3-4256-a425-0adf8931ebdf
+	sourceLineageTag: [dbo].[scan_results]
+
+	column table_name
+		dataType: string
+		lineageTag: 01de8839-414f-4386-82ed-35e35e2bf5f6
+		sourceLineageTag: table_name
+		summarizeBy: none
+		sourceColumn: table_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column column_name
+		dataType: string
+		lineageTag: 8ec61536-f5b1-4dfd-99f2-62e63ca4bba5
+		sourceLineageTag: column_name
+		summarizeBy: none
+		sourceColumn: column_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column pii_type
+		dataType: string
+		lineageTag: aeb0981f-d185-412e-954f-67b094c7f2a3
+		sourceLineageTag: pii_type
+		summarizeBy: none
+		sourceColumn: pii_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column sample_value
+		dataType: string
+		lineageTag: f3cff558-390f-4929-92dc-0248402c8328
+		sourceLineageTag: sample_value
+		summarizeBy: none
+		sourceColumn: sample_value
+
+		annotation SummarizationSetBy = Automatic
+
+	column scanned_at
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 8aa97f8d-e571-484a-9fb7-4e237f6834f2
+		sourceLineageTag: scanned_at
+		summarizeBy: none
+		sourceColumn: scanned_at
+
+		annotation SummarizationSetBy = Automatic
+
+	partition scan_results = entity
+		mode: directLake
+		source
+			entityName: scan_results
+			schemaName: dbo
+			expressionSource: 'DirectLake - lh_security_audit'
+

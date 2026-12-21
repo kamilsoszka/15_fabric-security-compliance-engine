@@ -1,0 +1,77 @@
+table remediation_plan
+	lineageTag: a67074d6-3a46-45b2-8dcb-a85097b86f01
+	sourceLineageTag: [dbo].[remediation_plan]
+
+	measure 'Open Remediation Items' = CALCULATE(COUNTROWS('remediation_plan'), KEEPFILTERS('remediation_plan'[priority] IN {"P1", "P2", "P3"}))
+		formatString: #,##0
+		displayFolder: Remediation
+		lineageTag: 1a2b3c4d-5e6f-7a8b-9c0d-1e2f3a4b5c6d
+
+	measure 'P1 Items' = CALCULATE(COUNTROWS('remediation_plan'), 'remediation_plan'[priority] = "P1")
+		formatString: #,##0
+		displayFolder: Remediation
+		lineageTag: 2b3c4d5e-6f7a-8b9c-0d1e-2f3a4b5c6d7e
+
+	column display_name
+		dataType: string
+		lineageTag: e2fdaaf4-a17a-44d0-8a2d-54e91129f571
+		sourceLineageTag: display_name
+		summarizeBy: none
+		sourceColumn: display_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column issue_type
+		dataType: string
+		lineageTag: 6ef234d5-23bc-49ea-83d8-f24827d0e2fd
+		sourceLineageTag: issue_type
+		summarizeBy: none
+		sourceColumn: issue_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column risk_score
+		dataType: int64
+		formatString: 0
+		lineageTag: cd535bbf-1f99-44ab-ade2-1ca1bc6d18fc
+		sourceLineageTag: risk_score
+		summarizeBy: sum
+		sourceColumn: risk_score
+
+		annotation SummarizationSetBy = Automatic
+
+	column priority
+		dataType: string
+		lineageTag: 2214d8d3-bbbe-42bb-a84a-77569513262d
+		sourceLineageTag: priority
+		summarizeBy: none
+		sourceColumn: priority
+
+		annotation SummarizationSetBy = Automatic
+
+	column recommended_action
+		dataType: string
+		lineageTag: 2ebb64f6-768f-45ac-a255-e4cd7ecc7793
+		sourceLineageTag: recommended_action
+		summarizeBy: none
+		sourceColumn: recommended_action
+
+		annotation SummarizationSetBy = Automatic
+
+	column planned_at
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 8cc629f3-899a-49e4-b895-62681ebbb9ff
+		sourceLineageTag: planned_at
+		summarizeBy: none
+		sourceColumn: planned_at
+
+		annotation SummarizationSetBy = Automatic
+
+	partition remediation_plan = entity
+		mode: directLake
+		source
+			entityName: remediation_plan
+			schemaName: dbo
+			expressionSource: 'DirectLake - lh_security_audit'
+

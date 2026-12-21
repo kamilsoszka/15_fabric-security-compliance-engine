@@ -1,0 +1,11 @@
+expression 'DirectLake - lh_security_audit' =
+		let
+		    Source = AzureStorage.DataLake("https://onelake.dfs.fabric.microsoft.com/e045da94-0036-456b-9036-8021399f2e8e/3ad8dd8d-5d1c-466a-af83-1f6035f9d573", [HierarchicalNavigation=true])
+		in
+		    Source
+	lineageTag: b370a32b-9601-4c56-aafb-742c25fe7afe
+
+	annotation PBI_IncludeFutureArtifacts = False
+
+	annotation PBI_RemovedChildren = [{"remoteItemId":{"analysisServicesObject":{"sourceName":null,"sourceLineageTag":"[dbo].[sample_customers]"}},"objectType":"Table"},{"remoteItemId":{"analysisServicesObject":{"sourceName":null,"sourceLineageTag":"[dbo].[unlabeled_items]"}},"objectType":"Table"},{"remoteItemId":{"analysisServicesObject":{"sourceName":null,"sourceLineageTag":"[dbo].[inventory]"}},"objectType":"Table"}]
+

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "sm_security_posture"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "bda7d724-6d2a-8040-49bf-7fd6c1b08ed2"
+  }
+}

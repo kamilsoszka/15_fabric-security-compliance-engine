@@ -1,0 +1,122 @@
+table risk_scores
+	lineageTag: 7f3cbe2e-b3e3-4600-a34f-101000aa01b1
+	sourceLineageTag: [dbo].[risk_scores]
+
+	measure 'Total Tables' = COUNTROWS('risk_scores')
+		formatString: #,##0
+		displayFolder: KPI
+		lineageTag: 3c4d5e6f-7a8b-9c0d-1e2f-3a4b5c6d7e8f
+
+	measure 'Tables with PII' = CALCULATE(COUNTROWS('risk_scores'), 'risk_scores'[pii_hits] > 0)
+		formatString: #,##0
+		displayFolder: KPI
+		lineageTag: 4d5e6f7a-8b9c-0d1e-2f3a-4b5c6d7e8f9a
+
+	measure 'Avg Risk Score' = AVERAGE('risk_scores'[risk_score])
+		formatString: 0.0
+		displayFolder: KPI
+		lineageTag: 5e6f7a8b-9c0d-1e2f-3a4b-5c6d7e8f9a0b
+
+	measure 'Max Risk Score' = MAX('risk_scores'[risk_score])
+		formatString: 0
+		displayFolder: KPI
+		lineageTag: 6f7a8b9c-0d1e-2f3a-4b5c-6d7e8f9a0b1c
+
+	measure 'High Risk Tables' = CALCULATE(COUNTROWS('risk_scores'), 'risk_scores'[risk_score] >= 70)
+		formatString: #,##0
+		displayFolder: KPI
+		lineageTag: 7a8b9c0d-1e2f-3a4b-5c6d-7e8f9a0b1c2d
+
+	measure 'Risk Severity' = VAR Score = [Max Risk Score] RETURN IF(ISBLANK(Score), BLANK(), SWITCH(TRUE(), Score >= 70, "Critical", Score >= 40, "High", Score > 0, "Medium", "Low"))
+		displayFolder: KPI
+		lineageTag: 8b9c0d1e-2f3a-4b5c-6d7e-8f9a0b1c2d3e
+
+	measure 'Risk RAG' = VAR Score = [Max Risk Score] RETURN IF(ISBLANK(Score), BLANK(), SWITCH(TRUE(), Score >= 70, "Red", Score >= 40, "Amber", Score > 0, "Yellow", "Green"))
+		displayFolder: KPI
+		lineageTag: 9c0d1e2f-3a4b-5c6d-7e8f-9a0b1c2d3e4f
+
+	measure 'PII Hit Rate %' = VAR TotalPII = SUM('risk_scores'[pii_hits]) VAR Tables = COUNTROWS('risk_scores') RETURN DIVIDE(TotalPII, Tables * 100, 0)
+		formatString: 0.0%
+		displayFolder: KPI
+		lineageTag: 0d1e2f3a-4b5c-6d7e-8f9a-0b1c2d3e4f5a
+
+	measure 'Remediation Coverage %' = VAR Total = COUNTROWS('risk_scores') VAR WithPlan = COUNTROWS(FILTER('risk_scores', 'risk_scores'[risk_score] > 0)) RETURN DIVIDE(WithPlan, Total, 0)
+		formatString: 0.0%
+		displayFolder: Remediation
+		lineageTag: 1e2f3a4b-5c6d-7e8f-9a0b-1c2d3e4f5a6b
+
+	column display_name
+		dataType: string
+		lineageTag: f8403079-7acd-41d8-a553-c2ff54e01d54
+		sourceLineageTag: display_name
+		summarizeBy: none
+		sourceColumn: display_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column item_type
+		dataType: string
+		lineageTag: 401ed790-c69f-4a50-9a96-c6bab8b5b0c4
+		sourceLineageTag: item_type
+		summarizeBy: none
+		sourceColumn: item_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column pii_hits
+		dataType: int64
+		formatString: 0
+		lineageTag: f898b0b9-e6e8-40e7-9bbc-56cf9a3fe81a
+		sourceLineageTag: pii_hits
+		summarizeBy: sum
+		sourceColumn: pii_hits
+
+		annotation SummarizationSetBy = Automatic
+
+	column pii_types
+		dataType: int64
+		formatString: 0
+		lineageTag: abbc1dde-fcc7-4085-b1a7-f1882a72e461
+		sourceLineageTag: pii_types
+		summarizeBy: sum
+		sourceColumn: pii_types
+
+		annotation SummarizationSetBy = Automatic
+
+	column pii_columns
+		dataType: int64
+		formatString: 0
+		lineageTag: b138afbd-ce34-4a1b-9daa-829e9de5b6db
+		sourceLineageTag: pii_columns
+		summarizeBy: sum
+		sourceColumn: pii_columns
+
+		annotation SummarizationSetBy = Automatic
+
+	column risk_score
+		dataType: int64
+		formatString: 0
+		lineageTag: 7f212072-7300-4063-a030-0bfd7cfbf107
+		sourceLineageTag: risk_score
+		summarizeBy: sum
+		sourceColumn: risk_score
+
+		annotation SummarizationSetBy = Automatic
+
+	column scored_at
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: f8fedac1-4ecd-4d52-a87f-bb01a3cc6906
+		sourceLineageTag: scored_at
+		summarizeBy: none
+		sourceColumn: scored_at
+
+		annotation SummarizationSetBy = Automatic
+
+	partition risk_scores = entity
+		mode: directLake
+		source
+			entityName: risk_scores
+			schemaName: dbo
+			expressionSource: 'DirectLake - lh_security_audit'
+
