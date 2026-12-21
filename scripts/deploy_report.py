@@ -57,8 +57,8 @@ def stable_id(seed: str) -> str:
 
 def b64_json(payload: dict[str, Any]) -> str:
     """Serialize a dictionary to UTF-8 JSON and encode as Base64."""
-    raw = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
-    return base64.b64encode(raw).decode("ascii")
+    raw_str = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
+    return base64.b64encode(raw_str.encode("utf-8")).decode("ascii")
 
 
 def literal(value: str) -> dict[str, Any]:
@@ -333,6 +333,8 @@ def build_donut_visual(
     measure_name: str,
 ) -> dict[str, Any]:
     """Create a PBIR donutChart visual."""
+    cat_proj = col_projection(category_entity, category_col)
+    val_proj = measure_projection(measure_entity, measure_name)
     return {
         "$schema": SCHEMA_VISUAL,
         "name": visual_id,
@@ -348,12 +350,8 @@ def build_donut_visual(
             "visualType": "donutChart",
             "query": {
                 "queryState": {
-                    "Category": {
-                        "projections": [col_projection(category_entity, category_col)]
-                    },
-                    "Y": {
-                        "projections": [measure_projection(measure_entity, measure_name)]
-                    },
+                    "Category": {"projections": [cat_proj]},
+                    "Y": {"projections": [val_proj]},
                 }
             },
             "objects": {
